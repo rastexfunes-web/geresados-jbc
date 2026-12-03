@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import MenuBoton from "../MenuBoton.jsx";
 import {
   getColegio,
   actualizarColegio,
@@ -363,33 +364,32 @@ export default function ColegioDetail() {
             </div>
           )}
         </div>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          {colegio.entregado ? (
-            <button className="btn btn-gold" onClick={handleReactivarColegio}>Reactivar colegio</button>
-          ) : (
-            <button className="btn btn-gold" onClick={handleMarcarEntregado}>Marcar como entregado</button>
-          )}
-          <button className="btn btn-outline" onClick={() => setShowEditModal(true)}>
-            Editar colegio
-          </button>
-          <button className="btn btn-outline" onClick={handleCopiarTalleEnExtras} disabled={!alumnos?.length}>
-            Copiar talle a remeras extra
-          </button>
-          <button className="btn btn-outline" onClick={handleRecalcularConExtras} disabled={recalculando || !alumnos?.length}>
-            {recalculando ? "Recalculando…" : "Recalcular cuotas (extras)"}
-          </button>
-          <button className="btn btn-outline" onClick={handleImprimirTalles} disabled={!alumnos?.length}>
-            Imprimir talles
-          </button>
-          <button className="btn btn-outline" onClick={handleImprimirBordados} disabled={!alumnos?.length}>
-            Imprimir bordados
-          </button>
-          <button className="btn btn-outline" onClick={() => setShowContratoModal(true)}>
-            Contrato
-          </button>
-          <button className="btn btn-outline" onClick={() => setShowExtractoModal(true)} disabled={!alumnos?.length}>
-            Extracto para delegada
-          </button>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-start" }}>
+          <MenuBoton
+            label="Imprimir"
+            items={[
+              { label: "Talles para producción", onClick: handleImprimirTalles, disabled: !alumnos?.length },
+              { label: "Bordados", onClick: handleImprimirBordados, disabled: !alumnos?.length },
+            ]}
+          />
+          <MenuBoton
+            label="Documentos"
+            items={[
+              { label: "Contrato", onClick: () => setShowContratoModal(true) },
+              { label: "Extracto para delegada", onClick: () => setShowExtractoModal(true), disabled: !alumnos?.length },
+            ]}
+          />
+          <MenuBoton
+            label="Más"
+            items={[
+              { label: "Editar colegio", onClick: () => setShowEditModal(true) },
+              { label: "Copiar talle a remeras extra", onClick: handleCopiarTalleEnExtras, disabled: !alumnos?.length },
+              { label: recalculando ? "Recalculando…" : "Recalcular cuotas (extras)", onClick: handleRecalcularConExtras, disabled: recalculando || !alumnos?.length },
+              colegio.entregado
+                ? { label: "Reactivar colegio", onClick: handleReactivarColegio }
+                : { label: "Marcar como entregado", onClick: handleMarcarEntregado },
+            ]}
+          />
           <button className="btn btn-gold" onClick={() => setShowModal(true)}>
             + Nuevo alumno
           </button>

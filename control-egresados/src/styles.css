@@ -881,3 +881,18 @@ button {
   .main { padding: 24px 18px; }
   .form-row { flex-direction: column; gap: 0; }
 }
+
+/* ---------- Menú desplegable de botones ---------- */
+.menu-boton { position: relative; display: inline-block; }
+.menu-boton-lista {
+  position: absolute; right: 0; top: calc(100% + 4px); z-index: 50;
+  min-width: 240px; background: #fff; border: 1px solid var(--line);
+  border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.12); padding: 4px;
+  display: flex; flex-direction: column;
+}
+.menu-boton-item {
+  background: none; border: 0; text-align: left; padding: 10px 12px;
+  font-size: 14px; color: var(--navy); border-radius: 6px; cursor: pointer;
+}
+.menu-boton-item:hover:not(:disabled) { background: var(--cream, #f5f1e8); }
+.menu-boton-item:disabled { opacity: .45; cursor: default; }
