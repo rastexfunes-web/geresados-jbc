@@ -95,6 +95,9 @@ export default function Layout() {
           <NavLink to="/" end className={({ isActive }) => (isActive ? "active" : "")}>
             Colegios
           </NavLink>
+          <NavLink to="/entregados" className={({ isActive }) => (isActive ? "active" : "")}>
+            Colegios entregados
+          </NavLink>
           <NavLink to="/contable" className={({ isActive }) => (isActive ? "active" : "")}>
             Contable
           </NavLink>
@@ -105,7 +108,7 @@ export default function Layout() {
           <div className="sidebar-tree">
             {colegios === null && <div className="sidebar-loading">Cargando…</div>}
 
-            {colegios?.map((c) => (
+            {colegios?.filter((c) => !c.entregado).map((c) => (
               <div key={c.id} className="sidebar-colegio">
                 <button
                   className={`sidebar-colegio-btn ${activeColegioId === c.id ? "active" : ""}`}

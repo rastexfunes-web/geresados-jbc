@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "./AuthContext";
 import PrivateRoute from "./PrivateRoute";
+import ColegiosEntregados from "./pages/ColegiosEntregados";
 import Layout from "./Layout";
 import Login from "./pages/Login";
 import PagoRealizado from "./pages/PagoRealizado";
@@ -31,6 +32,7 @@ export default function App() {
             }
           >
             <Route index element={<Colegios />} />
+            <Route path="entregados" element={<ColegiosEntregados />} />
             <Route path="contable" element={<Contable />} />
             <Route path="trabajos" element={<Trabajos />} />
             <Route path="trabajos/:trabajoId" element={<TrabajoDetail />} />

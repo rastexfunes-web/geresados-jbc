@@ -22,6 +22,7 @@ export default function Colegios() {
     }
   }
 
+  const activos = colegios?.filter((c) => !c.entregado);
   const colegiosPorId = {};
   colegios?.forEach((c) => (colegiosPorId[c.id] = c));
 
@@ -104,16 +105,16 @@ export default function Colegios() {
 
       {colegios === null && <div className="empty">Cargando…</div>}
 
-      {colegios?.length === 0 && (
+      {activos?.length === 0 && (
         <div className="card empty">
           <h3>Todavía no cargaste ningún colegio</h3>
           <p>Creá el primero para empezar a cargar alumnos y planes de cuotas.</p>
         </div>
       )}
 
-      {colegios?.length > 0 && (
+      {activos?.length > 0 && (
         <div className="grid-cards">
-          {colegios.map((c) => (
+          {activos.map((c) => (
             <Link to={`/colegios/${c.id}`} className="card colegio-card" key={c.id}>
               <h3>{c.nombre}</h3>
               <div className="meta">

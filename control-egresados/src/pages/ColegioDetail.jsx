@@ -10,6 +10,7 @@ import {
   eliminarAlumno,
   listCuotasAlumno,
   resumenDeuda,
+  hoyEnArgentina,
   montoConRecargo,
   copiarTalleFichaEnExtras,
 } from "../data";
@@ -272,6 +273,34 @@ export default function ColegioDetail() {
     ventana.print();
   }
 
+  async function handleMarcarEntregado() {
+    const saldo = Object.values(resumenes).reduce((acc, r) => acc + (r?.saldo || 0), 0);
+    const aviso =
+      saldo > 0
+        ? `ATENCIÓN: todavía hay $${Math.round(saldo).toLocaleString("es-AR")} de saldo pendiente entre los alumnos. Siguen pudiendo pagar desde el portal.\n\n`
+        : "";
+    if (
+      !confirm(
+        `¿Dar de baja "${colegio.nombre}" como entregado?\n\n${aviso}Sale de la lista de colegios activos y queda en "Colegios entregados". No se borra nada: alumnos, pagos y facturas siguen guardados y lo podés reactivar cuando quieras.`
+      )
+    )
+      return;
+    const fecha = prompt("Fecha de entrega (AAAA-MM-DD):", hoyEnArgentina());
+    if (!fecha) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha.trim())) {
+      alert("La fecha tiene que tener el formato AAAA-MM-DD, por ejemplo 2026-12-03.");
+      return;
+    }
+    await actualizarColegio(colegio.id, { entregado: true, fechaEntregaReal: fecha.trim() });
+    navigate("/entregados");
+  }
+
+  async function handleReactivarColegio() {
+    if (!confirm(`¿Volver a poner "${colegio.nombre}" entre los colegios activos?`)) return;
+    await actualizarColegio(colegio.id, { entregado: false, fechaEntregaReal: null });
+    setColegio(await getColegio(colegioId));
+  }
+
   async function handleCopiarTalleEnExtras() {
     if (
       !confirm(
@@ -316,8 +345,18 @@ export default function ColegioDetail() {
         <div>
           <div className="eyebrow">Colegio</div>
           <h1>{colegio.nombre}</h1>
+          {colegio.entregado && (
+            <div style={{ fontSize: 13, color: "var(--slate)", marginTop: 4 }}>
+              Colegio entregado{colegio.fechaEntregaReal ? ` el ${formatFecha(colegio.fechaEntregaReal)}` : ""}
+            </div>
+          )}
         </div>
-        <div style={{ display: "flex", gap: 10 }}>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          {colegio.entregado ? (
+            <button className="btn btn-gold" onClick={handleReactivarColegio}>Reactivar colegio</button>
+          ) : (
+            <button className="btn btn-gold" onClick={handleMarcarEntregado}>Marcar como entregado</button>
+          )}
           <button className="btn btn-outline" onClick={() => setShowEditModal(true)}>
             Editar colegio
           </button>
