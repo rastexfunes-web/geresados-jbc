@@ -76,6 +76,11 @@ export default async function handler(req, res) {
         });
       }
 
+      // Los colegios entregados ya no aparecen en el portal.
+      const entregadosSnap = await db.collection("colegios").where("entregado", "==", true).get();
+      const colegiosEntregados = new Set(entregadosSnap.docs.map((d) => d.id));
+      alumnosDocs = alumnosDocs.filter((d) => !colegiosEntregados.has(d.data().colegioId));
+
       if (alumnosDocs.length === 0) {
         res.status(404).json({
           error: tel
@@ -193,6 +198,10 @@ export default async function handler(req, res) {
 
       const colegioSnap = await db.collection("colegios").doc(alumno.colegioId).get();
       const colegio = colegioSnap.exists ? colegioSnap.data() : {};
+      if (colegio.entregado) {
+        res.status(404).json({ error: "Alumno no encontrado" });
+        return;
+      }
       const monto = montoConRecargo(cuota, colegio);
       const detalle = cuota.esExtra
         ? cuota.descripcion

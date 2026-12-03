@@ -274,14 +274,26 @@ export default function ColegioDetail() {
   }
 
   async function handleMarcarEntregado() {
-    const saldo = Object.values(resumenes).reduce((acc, r) => acc + (r?.saldo || 0), 0);
-    const aviso =
-      saldo > 0
-        ? `ATENCIÓN: todavía hay $${Math.round(saldo).toLocaleString("es-AR")} de saldo pendiente entre los alumnos. Siguen pudiendo pagar desde el portal.\n\n`
-        : "";
+    // Solo se puede dar de baja si nadie debe nada.
+    if (alumnos.some((a) => !resumenes[a.id])) {
+      alert("Todavía se están cargando los pagos de los alumnos. Esperá unos segundos y probá de nuevo.");
+      return;
+    }
+    const conDeuda = alumnos.filter((a) => resumenes[a.id].saldo > 0.009);
+    if (conDeuda.length > 0) {
+      const saldo = conDeuda.reduce((acc, a) => acc + resumenes[a.id].saldo, 0);
+      const nombres = conDeuda
+        .slice(0, 8)
+        .map((a) => `• ${a.apellido}, ${a.nombre}`)
+        .join("\n");
+      alert(
+        `No se puede dar de baja: ${conDeuda.length} ${conDeuda.length === 1 ? "alumno tiene" : "alumnos tienen"} deuda ($${Math.round(saldo).toLocaleString("es-AR")} en total).\n\n${nombres}${conDeuda.length > 8 ? `\n…y ${conDeuda.length - 8} más` : ""}\n\nCuando todo esté cobrado, volvé a intentarlo.`
+      );
+      return;
+    }
     if (
       !confirm(
-        `¿Dar de baja "${colegio.nombre}" como entregado?\n\n${aviso}Sale de la lista de colegios activos y queda en "Colegios entregados". No se borra nada: alumnos, pagos y facturas siguen guardados y lo podés reactivar cuando quieras.`
+        `¿Dar de baja "${colegio.nombre}" como entregado?\n\nNadie tiene deuda. Sale de la lista de colegios activos y del portal de pagos, y queda en "Colegios entregados". No se borra nada: alumnos, pagos y facturas siguen guardados y lo podés reactivar cuando quieras.`
       )
     )
       return;
